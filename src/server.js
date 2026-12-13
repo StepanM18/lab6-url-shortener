@@ -1,0 +1,21 @@
+require('dotenv').config();
+const express = require('express');
+const db = require('./db');
+
+const app = express();
+app.use(express.json());
+
+// Перевірка, чи живий сервер і чи є зв'язок з базою
+app.get('/health', async (req, res) => {
+  try {
+    await db.one('SELECT 1 AS ok');
+    res.json({ status: 'ok', db: 'up' });
+  } catch (err) {
+    res.status(503).json({ status: 'error', db: 'down' });
+  }
+});
+
+const PORT = process.env.PORT || 8080;
+app.listen(PORT, () => {
+  console.log(`Listening on port ${PORT}`);
+});
