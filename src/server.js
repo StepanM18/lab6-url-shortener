@@ -1,3 +1,4 @@
+// Основний файл сервера Express.js
 require('dotenv').config();
 const express = require('express');
 const fs = require('fs');
