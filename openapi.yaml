@@ -1,0 +1,221 @@
+openapi: 3.0.3
+info:
+  title: URL Shortener API
+  description: Сервіс скорочення посилань (лабораторна робота №6)
+  version: 1.0.0
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: /
+    description: Поточний хост (для локального запуску)
+
+security: []
+
+paths:
+  /api/links:
+    post:
+      summary: Створити коротке посилання
+      operationId: createLink
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLinkRequest'
+      responses:
+        '201':
+          description: Посилання створено
+          headers:
+            Location:
+              description: Адреса створеного ресурсу
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Link'
+        '400':
+          description: Невалідний url або alias
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Alias уже зайнятий
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    get:
+      summary: Отримати список усіх посилань
+      operationId: listLinks
+      responses:
+        '200':
+          description: Масив посилань
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Link'
+        '500':
+          description: Внутрішня помилка сервера
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/links/{code}:
+    parameters:
+      - $ref: '#/components/parameters/CodePath'
+    get:
+      summary: Отримати одне посилання
+      operationId: getLink
+      responses:
+        '200':
+          description: Знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Link'
+        '404':
+          description: Не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    patch:
+      summary: Змінити оригінальну адресу
+      operationId: updateLink
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLinkRequest'
+      responses:
+        '200':
+          description: Оновлено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Link'
+        '400':
+          description: Невалідний url
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Видалити посилання
+      operationId: deleteLink
+      responses:
+        '204':
+          description: Видалено (без тіла)
+        '404':
+          description: Не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /{code}:
+    parameters:
+      - $ref: '#/components/parameters/CodePath'
+    get:
+      summary: Перейти за коротким посиланням (редірект)
+      operationId: redirect
+      responses:
+        '302':
+          description: Перенаправлення на оригінальну адресу
+          headers:
+            Location:
+              description: Оригінальна адреса
+              schema:
+                type: string
+        '404':
+          description: Не знайдено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  parameters:
+    CodePath:
+      name: code
+      in: path
+      required: true
+      description: Короткий код посилання
+      schema:
+        type: string
+        pattern: '^[a-zA-Z0-9_-]{3,32}$'
+
+  schemas:
+    Link:
+      type: object
+      required: [code, url, shortUrl, createdAt, clicks]
+      properties:
+        code:
+          type: string
+          example: aB3xK9
+        url:
+          type: string
+          format: uri
+          example: https://example.com
+        shortUrl:
+          type: string
+          format: uri
+          example: http://localhost:8080/aB3xK9
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-12-13T12:00:00.000Z'
+        clicks:
+          type: integer
+          example: 0
+
+    CreateLinkRequest:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+          format: uri
+          example: https://example.com
+        alias:
+          type: string
+          pattern: '^[a-zA-Z0-9_-]{3,32}$'
+          example: mylink
+
+    UpdateLinkRequest:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+          format: uri
+          example: https://example.com/new-page
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: url must be a valid http(s) URL
