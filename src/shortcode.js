@@ -1,3 +1,4 @@
+// Утиліти для генерації та перевірки коротких кодів
 const crypto = require('crypto');
 
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
