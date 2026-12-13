@@ -1,3 +1,4 @@
+// Підключення до PostgreSQL через pg-promise
 const pgPromise = require('pg-promise');
 const pgp = pgPromise();
 
