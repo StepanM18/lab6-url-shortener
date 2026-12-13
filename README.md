@@ -12,3 +12,14 @@
 - PATCH /api/links/{code}
 - DELETE /api/links/{code}
 - GET /{code}
+
+
+## API Table
+| Method | Path | Description |
+|---|---|---|
+| POST | /api/links | Створити коротке посилання |
+| GET | /api/links | Отримати список усіх посилань |
+| GET | /api/links/{code} | Отримати одне посилання |
+| PATCH | /api/links/{code} | Змінити оригінальну адресу |
+| DELETE | /api/links/{code} | Видалити посилання |
+| GET | /{code} | Перехід за коротким посиланням |
